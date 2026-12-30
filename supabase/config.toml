@@ -1,0 +1,7 @@
+project_id = "hqcklghtagnlihrccyqo"
+
+[functions.filmatlas-search]
+verify_jwt = false
+
+[functions.filmatlas-movie]
+verify_jwt = false

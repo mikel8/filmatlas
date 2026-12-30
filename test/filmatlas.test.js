@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 
 test('vertical slice keeps TMDB key server-side and exposes the dossier states', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(html, /fetch\('\/api\/search/);
+  assert.match(html, /filmatlas-search\?query=/);
+  assert.match(html, /filmatlas-movie\?id=/);
   assert.match(html, /confirmed/);
   assert.match(html, /reported/);
   assert.match(html, /disputed/);
