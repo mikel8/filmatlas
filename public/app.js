@@ -1,4 +1,4 @@
-const dossierUrl = new URL('research/dossiers.json?v=2', location.href);
+const dossierUrl = new URL('research/dossiers.json?v=3', location.href);
 const sectionLabels = {sourceMaterial:'Making of', development:'Making of', casting:'Casting', directorWriterContext:'Making of', production:'Production', locationsAndConditions:'Production', reshootsAndChanges:'Production', money:'Money', marketingAndRelease:'Making of', reception:'Reception', laterReputationAndInfluence:'Reception'};
 let dossiers = {};
 const get = (s) => document.querySelector(s);
