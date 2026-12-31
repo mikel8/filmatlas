@@ -21,8 +21,8 @@ test('proxy reads the key from the server environment', async () => {
   assert.match(source, /api\.themoviedb\.org/);
 });
 
-test('curated catalog contains the six approved dossiers', () => {
-  assert.deepEqual(Object.keys(dossiers).sort(), ['11901', '238', '33', '37233', '429', '984']);
+test('curated catalog contains all ten approved dossiers', () => {
+  assert.deepEqual(Object.keys(dossiers).sort(), ['11901', '11975', '238', '33', '37233', '429', '578', '829', '881', '984']);
   for (const dossier of Object.values(dossiers)) {
     assert.ok(dossier.sections);
     assert.ok(dossier.timeline.length > 0);
@@ -38,7 +38,7 @@ test('curated catalog contains the six approved dossiers', () => {
 });
 
 test('new dossier batch covers the requested research sections and remains isolated by TMDB ID', () => {
-  for (const id of ['11901', '984', '429']) {
+  for (const id of ['11901', '984', '429', '881', '11975', '829', '578']) {
     const dossier = dossiers[id];
     assert.equal(String(dossier.tmdbId), id);
     assert.ok(dossier.sections.sourceMaterial);
