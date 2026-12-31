@@ -12,17 +12,21 @@ function json(body: unknown, status = 200, extra: HeadersInit = {}) {
 }
 
 function rankMovies(results: any[], query: string) {
-  const needle = query.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+  const normalize = (value: string) => value.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+  const needle = normalize(query).replace(/^the /, '');
   return results
     .filter((movie) => movie && movie.id && movie.title && (!movie.media_type || movie.media_type === 'movie'))
     .filter((movie) => {
-      const title = movie.title.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
-      return title === needle || title.startsWith(`${needle} `) && /^[0-9:(]/.test(title.slice(needle.length).trim());
+      const title = normalize(movie.title);
+      const comparable = title.replace(/^the /, '');
+      return comparable === needle || (comparable.startsWith(`${needle} `) && /^[0-9:(]/.test(comparable.slice(needle.length).trim()));
     })
     .sort((a, b) => {
       const score = (movie: any) => {
-        const title = movie.title.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
-        let value = title === needle ? 1000 : title.startsWith(needle) ? 800 : title.includes(needle) ? 600 : 0;
+        const title = normalize(movie.title);
+        const comparable = title.replace(/^the /, '');
+        let value = comparable === needle ? 1000 : comparable.startsWith(needle) ? 800 : comparable.includes(needle) ? 600 : 0;
+        if (title.startsWith('the ')) value += 25;
         if (movie.poster_path) value += 30;
         if (movie.release_date) value += 20;
         return value + Math.min(Number(movie.popularity) || 0, 50) / 100;

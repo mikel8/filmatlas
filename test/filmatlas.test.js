@@ -69,10 +69,10 @@ test('movie search filters and ranks results and preserves dossier routing', asy
   assert.match(fn, /rankMovies/);
   assert.match(fn, /slice\(0, 8\)/);
   assert.match(fn, /movie\.media_type === 'movie'/);
-  assert.match(fn, /title === needle/);
-  assert.match(fn, /startsWith\(`\$\{needle\} `\)/);
+  assert.match(fn, /comparable === needle/);
+  assert.match(fn, /comparable\.startsWith/);
   assert.match(fn, /findIndex/);
-  assert.match(fn, /title === needle/);
+  assert.match(fn, /comparable === needle/);
   assert.match(app, /Search results/);
   assert.match(app, /Open movie/);
   assert.match(app, /data-id/);
