@@ -15,6 +15,7 @@ test('vertical slice keeps TMDB key server-side and exposes the dossier states',
   assert.doesNotMatch(html, /TMDB_API_KEY/);
   assert.match(html, /class="brand" href="\/filmatlas\/"/);
   assert.doesNotMatch(html, /class="brand" href="\/"/);
+  assert.match(html, /href="https:\/\/apps\.ebmapps\.cc\/"[^>]*>← EBM Apps<\/a>/);
 });
 
 test('proxy reads the key from the server environment', async () => {
