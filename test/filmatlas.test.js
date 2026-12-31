@@ -21,8 +21,8 @@ test('proxy reads the key from the server environment', async () => {
   assert.match(source, /api\.themoviedb\.org/);
 });
 
-test('Stage 2 contains exactly the three initial curated dossiers', () => {
-  assert.deepEqual(Object.keys(dossiers).sort(), ['238', '33', '37233']);
+test('curated catalog contains the six approved dossiers', () => {
+  assert.deepEqual(Object.keys(dossiers).sort(), ['11901', '238', '33', '37233', '429', '984']);
   for (const dossier of Object.values(dossiers)) {
     assert.ok(dossier.sections);
     assert.ok(dossier.timeline.length > 0);
@@ -35,6 +35,20 @@ test('Stage 2 contains exactly the three initial curated dossiers', () => {
       if (claim.source.quote) assert.ok(claim.source.quote.split(/\s+/).length <= 25);
     }
   }
+});
+
+test('new dossier batch covers the requested research sections and remains isolated by TMDB ID', () => {
+  for (const id of ['11901', '984', '429']) {
+    const dossier = dossiers[id];
+    assert.equal(String(dossier.tmdbId), id);
+    assert.ok(dossier.sections.sourceMaterial);
+    assert.ok(dossier.sections.development);
+    assert.ok(dossier.sections.production);
+    assert.ok(dossier.timeline.length > 0);
+    assert.ok(dossier.claims.every((claim) => claim.films.some((film) => String(film.tmdbId) === id)));
+  }
+  assert.notEqual(dossiers['11901'].claims[0].id, dossiers['984'].claims[0].id);
+  assert.notEqual(dossiers['984'].claims[0].id, dossiers['429'].claims[0].id);
 });
 
 test('dossier isolation and missing-dossier message are encoded in the new renderer', async () => {
