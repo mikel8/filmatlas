@@ -78,4 +78,5 @@ test('movie search filters and ranks results and preserves dossier routing', asy
   assert.match(app, /data-id/);
   assert.match(app, /loadLive\(x\.dataset\.id\)/);
   assert.match(app, /No movies found/);
+  assert.match(app, /cache:'no-store'/);
 });
