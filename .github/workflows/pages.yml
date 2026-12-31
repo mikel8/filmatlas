@@ -27,6 +27,8 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Copy curated research catalog into the static artifact
+        run: mkdir -p public/research && cp research/dossiers.json public/research/dossiers.json
       - name: Upload public frontend
         uses: actions/upload-pages-artifact@v3
         with:
