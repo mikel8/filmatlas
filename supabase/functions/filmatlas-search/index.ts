@@ -11,6 +11,28 @@ function json(body: unknown, status = 200, extra: HeadersInit = {}) {
   });
 }
 
+function rankMovies(results: any[], query: string) {
+  const needle = query.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+  return results
+    .filter((movie) => movie && movie.id && movie.title && (!movie.media_type || movie.media_type === 'movie'))
+    .filter((movie) => {
+      const title = movie.title.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+      return title === needle || title.startsWith(`${needle} `) && /^[0-9:(]/.test(title.slice(needle.length).trim());
+    })
+    .sort((a, b) => {
+      const score = (movie: any) => {
+        const title = movie.title.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+        let value = title === needle ? 1000 : title.startsWith(needle) ? 800 : title.includes(needle) ? 600 : 0;
+        if (movie.poster_path) value += 30;
+        if (movie.release_date) value += 20;
+        return value + Math.min(Number(movie.popularity) || 0, 50) / 100;
+      };
+      return score(b) - score(a);
+    })
+    .filter((movie, index, list) => list.findIndex((item) => item.id === movie.id) === index)
+    .slice(0, 8);
+}
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405);
@@ -23,5 +45,7 @@ Deno.serve(async (request) => {
   upstream.searchParams.set('query', query);
   upstream.searchParams.set('include_adult', 'false');
   const response = await fetch(upstream);
-  return json(await response.json(), response.status, { 'Cache-Control': 'public, max-age=300' });
+  const payload = await response.json();
+  if (!response.ok) return json(payload, response.status, { 'Cache-Control': 'public, max-age=300' });
+  return json({ ...payload, results: rankMovies(payload.results || [], query) }, 200, { 'Cache-Control': 'public, max-age=300' });
 });

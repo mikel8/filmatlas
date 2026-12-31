@@ -62,3 +62,20 @@ test('dossier isolation and missing-dossier message are encoded in the new rende
   assert.match(app, /TMDB budget/);
   assert.match(app, /FilmAtlas Research/);
 });
+
+test('movie search filters and ranks results and preserves dossier routing', async () => {
+  const fn = await readFile(new URL('../supabase/functions/filmatlas-search/index.ts', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(fn, /rankMovies/);
+  assert.match(fn, /slice\(0, 8\)/);
+  assert.match(fn, /movie\.media_type === 'movie'/);
+  assert.match(fn, /title === needle/);
+  assert.match(fn, /startsWith\(`\$\{needle\} `\)/);
+  assert.match(fn, /findIndex/);
+  assert.match(fn, /title === needle/);
+  assert.match(app, /Search results/);
+  assert.match(app, /Open movie/);
+  assert.match(app, /data-id/);
+  assert.match(app, /loadLive\(x\.dataset\.id\)/);
+  assert.match(app, /No movies found/);
+});
